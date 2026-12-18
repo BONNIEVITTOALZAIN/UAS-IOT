@@ -1,0 +1,35 @@
+/* ============ Dasar: warna, font, elemen bersama ============ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --paper: #F3F4F9; --card: #FFFFFF; --ink: #181B34; --muted: #636881; --line: #E4E6EF;
+  --indigo: #2E3478; --indigo-soft: #E9EAF7; --teal: #0F766E; --teal-soft: #DDF2EF;
+  --lamp: #FFB23F; --ok: #17905F; --bad: #D0443E;
+  --kanan: #3F4BC4; --kanan-soft: #E8EAFA; --kanan-ink: #2F3A9E;
+  --kiri: #1A9C7B; --kiri-soft: #DDF3EC; --kiri-ink: #11705A;
+  --r-lg: 22px; --r-md: 16px; --r-sm: 10px;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--paper); color: var(--ink);
+  font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+b, .num { font-variant-numeric: tabular-nums; }
+
+.container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.muted { color: var(--muted); font-size: 14px; }
+.empty { color: var(--muted); }
+
+/* Label jalur: c1 = kanan, c2 = kiri */
+.chip {
+  display: inline-block; font-size: 12px; font-weight: 700; line-height: 1;
+  padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+}
+.c1 { background: var(--kanan-soft); color: var(--kanan-ink); }
+.c2 { background: var(--kiri-soft); color: var(--kiri-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

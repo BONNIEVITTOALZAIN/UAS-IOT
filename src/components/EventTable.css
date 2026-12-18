@@ -1,0 +1,6 @@
+/* ============ Tabel catatan kendaraan (EventTable.jsx) ============ */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 0; border-top: 1px solid var(--line); }
+thead th { border-top: 0; padding-top: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+td:last-child, th:last-child { text-align: right; }
+td.empty { text-align: left; }

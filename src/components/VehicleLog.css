@@ -1,0 +1,7 @@
+/* ============ Daftar kendaraan terakhir (VehicleLog.jsx) ============ */
+.log { list-style: none; }
+.log li { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+.log li:first-child { border-top: 0; }
+.log .what { flex: 1; min-width: 0; }
+.log .chip { min-width: 88px; text-align: center; }
+.ago { color: var(--muted); font-size: 14px; white-space: nowrap; }

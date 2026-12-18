@@ -1,0 +1,46 @@
+/* ============ STRIP: kondisi sekarang ============ */
+.strip {
+  position: relative; z-index: 7; margin-top: -40px;
+  background: var(--card); border-radius: var(--r-lg);
+  box-shadow: 0 26px 50px -30px rgba(24, 27, 52, .5);
+  display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr 1fr;
+}
+.st {
+  padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 6px;
+  min-width: 0; border-left: 1px solid var(--line);
+}
+.st:first-child { border-left: 0; }
+.st-k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.st-big { font-size: 50px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.st-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.st-mid { font-size: 25px; font-weight: 800; line-height: 1.1; letter-spacing: -.015em; }
+.st-num {
+  font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.02em;
+  min-height: 40px; display: flex; align-items: center;
+}
+.st-s { font-size: 13px; color: var(--muted); margin-top: auto; }
+.st-s b { color: var(--ink); }
+
+.lane-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.lane-dot.kanan { background: var(--kanan); }
+.lane-dot.kiri { background: var(--kiri); }
+
+.bulb {
+  width: 16px; height: 16px; border-radius: 50%; background: #D7DAE4; flex: none;
+  transition: background-color .3s, box-shadow .3s;
+}
+.bulb[data-s="redup"] { background: #F1C574; }
+.bulb[data-s="terang"] { background: var(--lamp); box-shadow: 0 0 0 5px rgba(255, 178, 63, .24); }
+
+.meter { display: block; height: 6px; border-radius: 999px; background: var(--indigo-soft); overflow: hidden; margin-top: auto; }
+.meter i { display: block; height: 100%; width: 0; background: var(--indigo); border-radius: 999px; transition: width .6s; }
+
+@media (max-width: 980px) {
+  .strip { grid-template-columns: 1fr 1fr; }
+  .st { border-left: 0; border-top: 1px solid var(--line); }
+  .st:first-child { grid-column: 1 / -1; border-top: 0; }
+  .st:nth-child(odd):not(:first-child) { border-left: 1px solid var(--line); }
+}
+@media (max-width: 720px) {
+  .strip { margin-top: -34px; }
+}

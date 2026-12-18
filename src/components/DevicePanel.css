@@ -1,0 +1,17 @@
+/* ============ Panel perangkat: daftar info & tombol reset (DevicePanel.jsx) ============ */
+.spec { display: grid; grid-template-columns: 1fr auto; margin-top: 6px; }
+.spec dt, .spec dd { padding: 12px 0; border-top: 1px solid var(--line); }
+.spec dt:first-of-type, .spec dd:first-of-type { border-top: 0; }
+.spec dt { color: var(--muted); }
+.spec dd { font-weight: 700; text-align: right; }
+.spec dd small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+
+.btn {
+  margin-top: 18px; font: inherit; font-weight: 700; font-size: 15px;
+  padding: 11px 18px; border-radius: var(--r-sm);
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  cursor: pointer; transition: background-color .15s, color .15s;
+}
+.btn:hover { background: var(--ink); color: #fff; }
+.btn:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+.note { margin-top: 10px; font-size: 13px; color: var(--muted); }

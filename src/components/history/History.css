@@ -1,0 +1,23 @@
+/* Status koneksi Firebase */
+.fb { font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: var(--indigo-soft); color: var(--indigo); }
+.fb.ok { background: #DDF4EA; color: var(--ok); }
+.fb.err { background: #FBE3E1; color: var(--bad); }
+
+/* Angka ringkasan */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 22px; }
+.stat { padding-left: 16px; border-left: 3px solid var(--indigo-soft); }
+.stat b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.stat span { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.stat .split { margin-top: 2px; font-size: 13px; }
+
+/* Grafik */
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.cap { font-size: 13px; color: var(--muted); margin: 2px 0 14px; }
+.chart-box { position: relative; height: 260px; }
+.nodata { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+.wide { margin-top: 20px; }
+
+@media (max-width: 860px) {
+  .charts { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+}

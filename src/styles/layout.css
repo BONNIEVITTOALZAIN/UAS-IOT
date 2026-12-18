@@ -1,0 +1,25 @@
+/* ============ Tata letak bagian bawah ============ */
+.sec { margin-top: 56px; }
+.sec-head {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px;
+}
+h2 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.sec-desc { margin-top: 6px; color: var(--muted); max-width: 60ch; }
+.two { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px 24px; }
+.panel h2 { font-size: 20px; letter-spacing: -.01em; }
+.panel h3 { font-size: 16px; font-weight: 700; }
+.panel-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
+}
+
+.foot { margin-top: 64px; padding-top: 20px; padding-bottom: 40px; color: var(--muted); font-size: 14px; }
+.foot p { border-top: 1px solid var(--line); padding-top: 20px; }
+
+@media (max-width: 860px) {
+  .two { grid-template-columns: 1fr; }
+  h2 { font-size: 24px; }
+}

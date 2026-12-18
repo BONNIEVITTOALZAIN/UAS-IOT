@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Street Lighting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Doto:wght@900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#F3F4F9; --card:#FFFFFF; --ink:#181B34; --muted:#636881; --line:#E4E6EF;
+  --indigo:#2E3478; --indigo-soft:#E9EAF7; --teal:#0F766E; --teal-soft:#DDF2EF;
+  --lamp:#FFB23F; --ok:#17905F; --bad:#D0443E;
+  --kanan:#3F4BC4; --kanan-soft:#E8EAFA; --kanan-ink:#2F3A9E;
+  --kiri:#1A9C7B;  --kiri-soft:#DDF3EC;  --kiri-ink:#11705A;
+  --r-lg:22px; --r-md:16px; --r-sm:10px;
+}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+b,.num{font-variant-numeric:tabular-nums}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ============ HERO: jalan yang mengikuti kondisi sebenarnya ============ */
+.hero{
+  --lane-h:clamp(46px,4.4vw,56px); --road-h:calc(var(--lane-h) * 2 + 10px);
+  --walk-h:16px; --front-h:48px;
+  --street-top:calc(var(--front-h) + var(--road-h) + var(--walk-h));
+  --lamp-h:clamp(130px,16vw,205px); --far-h:clamp(110px,15vw,190px); --near-h:clamp(54px,7vw,92px);
+  --far:#262C5B; --near:#141A39; --walk:#2C2F50; --curb:#474C76; --road:#1B1D29; --pole:#4C5283; --front:#23264A;
+  --hero-ink:#FFFFFF; --hero-muted:rgba(255,255,255,.74); --chip:rgba(255,255,255,.13);
+  position:relative;height:clamp(580px,49vw,640px);overflow:hidden;color:var(--hero-ink);transition:color 1.2s;
+}
+.hero.siang{
+  --far:#A6C0D4; --near:#5E8E6D; --walk:#C8CCD3; --curb:#E7E9EC; --road:#4A4E59; --pole:#687083; --front:#BCC2CA;
+  --hero-ink:#12203B; --hero-muted:rgba(18,32,59,.74); --chip:rgba(18,32,59,.08);
+}
+.sky{position:absolute;inset:0;transition:opacity 1.2s ease}
+.sky-night{background:linear-gradient(180deg,#0B1231 0%,#19244F 40%,#3A3C71 72%,#6B5379 100%)}
+.sky-day{background:linear-gradient(180deg,#5AA5DE 0%,#8FC8EC 42%,#CBE6F4 78%,#E9F5F8 100%);opacity:0}
+.siang .sky-day{opacity:1}
+.stars{position:absolute;inset:0 0 45% 0;transition:opacity 1.2s}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+.siang .stars{opacity:0}
+.orb{position:absolute;top:clamp(72px,8vw,96px);left:62%;width:46px;height:46px;border-radius:50%;transition:opacity 1.2s,transform 1.2s}
+.moon{background:radial-gradient(circle at 36% 40%,rgba(80,70,40,.13) 0 5px,transparent 6px),radial-gradient(circle at 64% 66%,rgba(80,70,40,.1) 0 4px,transparent 5px),#F3EAC8;
+  box-shadow:0 0 0 14px rgba(243,234,200,.06),0 0 0 34px rgba(243,234,200,.035)}
+.sun{background:#FFD25A;box-shadow:0 0 0 14px rgba(255,210,90,.24),0 0 0 34px rgba(255,210,90,.11);opacity:0;transform:translateY(24px)}
+.siang .sun{opacity:1;transform:none}
+.siang .moon{opacity:0;transform:translateY(24px)}
+
+.city{position:absolute;left:0;right:0;bottom:var(--street-top);transition:background-color 1.2s,opacity 1.2s}
+.city-far{height:var(--far-h);background-color:var(--far);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27640%27%20height%3D%27180%27%20viewBox%3D%270%200%20640%20180%27%3E%3Cpath%20d%3D%27M0%20102h44v78h-44zM6%2094h32v8h-32zM48%2058h34v122h-34zM86%2088h58v92h-58zM92%2080h46v8h-46zM148%2030h30v150h-30zM162%2014h2v16h-2zM182%20116h52v64h-52zM188%20108h40v8h-40zM238%2068h40v112h-40zM282%2096h66v84h-66zM288%2088h54v8h-54zM352%2014h34v166h-34zM390%2076h50v104h-50zM396%2068h38v8h-38zM444%20110h42v70h-42zM450%20102h30v8h-30zM490%2046h36v134h-36zM530%2092h48v88h-48zM536%2084h36v8h-36zM582%2080h46v100h-46zM588%2072h34v8h-34zM632%2060h8v120h-8z%27%2F%3E%3C%2Fsvg%3E") left bottom/auto 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27640%27%20height%3D%27180%27%20viewBox%3D%270%200%20640%20180%27%3E%3Cpath%20d%3D%27M0%20102h44v78h-44zM6%2094h32v8h-32zM48%2058h34v122h-34zM86%2088h58v92h-58zM92%2080h46v8h-46zM148%2030h30v150h-30zM162%2014h2v16h-2zM182%20116h52v64h-52zM188%20108h40v8h-40zM238%2068h40v112h-40zM282%2096h66v84h-66zM288%2088h54v8h-54zM352%2014h34v166h-34zM390%2076h50v104h-50zM396%2068h38v8h-38zM444%20110h42v70h-42zM450%20102h30v8h-30zM490%2046h36v134h-36zM530%2092h48v88h-48zM536%2084h36v8h-36zM582%2080h46v100h-46zM588%2072h34v8h-34zM632%2060h8v120h-8z%27%2F%3E%3C%2Fsvg%3E") left bottom/auto 100% repeat-x}
+.city-win{height:var(--far-h);background-color:#FFC86E;opacity:.85;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27640%27%20height%3D%27180%27%20viewBox%3D%270%200%20640%20180%27%3E%3Cpath%20d%3D%27M29.0%20125h4v6h-4zM11.0%20151h4v6h-4zM20.0%20151h4v6h-4zM29.0%20151h4v6h-4zM29.0%20164h4v6h-4zM67.5%2081h4v6h-4zM58.5%2094h4v6h-4zM58.5%20107h4v6h-4zM67.5%20107h4v6h-4zM58.5%20120h4v6h-4zM67.5%20120h4v6h-4zM104.0%2098h4v6h-4zM104.0%20111h4v6h-4zM113.0%20111h4v6h-4zM122.0%20111h4v6h-4zM131.0%20111h4v6h-4zM104.0%20137h4v6h-4zM113.0%20137h4v6h-4zM113.0%20150h4v6h-4zM95.0%20163h4v6h-4zM104.0%20163h4v6h-4zM113.0%20163h4v6h-4zM156.5%2040h4v6h-4zM165.5%2040h4v6h-4zM156.5%2053h4v6h-4zM156.5%2066h4v6h-4zM165.5%2079h4v6h-4zM165.5%2092h4v6h-4zM165.5%20105h4v6h-4zM165.5%20118h4v6h-4zM156.5%20131h4v6h-4zM165.5%20144h4v6h-4zM165.5%20157h4v6h-4zM210.5%20126h4v6h-4zM192.5%20139h4v6h-4zM201.5%20139h4v6h-4zM219.5%20139h4v6h-4zM192.5%20152h4v6h-4zM201.5%20152h4v6h-4zM210.5%20152h4v6h-4zM192.5%20165h4v6h-4zM247.0%2091h4v6h-4zM256.0%2091h4v6h-4zM256.0%20104h4v6h-4zM265.0%20104h4v6h-4zM265.0%20117h4v6h-4zM256.0%20143h4v6h-4zM265.0%20143h4v6h-4zM256.0%20156h4v6h-4zM308.5%20106h4v6h-4zM317.5%20106h4v6h-4zM335.5%20106h4v6h-4zM290.5%20119h4v6h-4zM326.5%20119h4v6h-4zM290.5%20132h4v6h-4zM299.5%20132h4v6h-4zM308.5%20132h4v6h-4zM326.5%20132h4v6h-4zM335.5%20132h4v6h-4zM308.5%20145h4v6h-4zM317.5%20158h4v6h-4zM326.5%20158h4v6h-4zM335.5%20158h4v6h-4zM362.5%2037h4v6h-4zM362.5%2063h4v6h-4zM362.5%2076h4v6h-4zM426.5%2086h4v6h-4zM408.5%20125h4v6h-4zM426.5%20125h4v6h-4zM417.5%20138h4v6h-4zM426.5%20151h4v6h-4zM399.5%20164h4v6h-4zM408.5%20164h4v6h-4zM426.5%20164h4v6h-4zM463.0%20133h4v6h-4zM454.0%20146h4v6h-4zM501.5%2056h4v6h-4zM510.5%2056h4v6h-4zM510.5%2095h4v6h-4zM501.5%20108h4v6h-4zM501.5%20121h4v6h-4zM510.5%20121h4v6h-4zM510.5%20147h4v6h-4zM538.5%20102h4v6h-4zM547.5%20102h4v6h-4zM565.5%20102h4v6h-4zM556.5%20115h4v6h-4zM538.5%20128h4v6h-4zM547.5%20128h4v6h-4zM565.5%20128h4v6h-4zM547.5%20141h4v6h-4zM556.5%20141h4v6h-4zM565.5%20141h4v6h-4zM565.5%20167h4v6h-4zM589.5%2090h4v6h-4zM598.5%2090h4v6h-4zM589.5%20103h4v6h-4zM598.5%20103h4v6h-4zM607.5%20129h4v6h-4zM598.5%20142h4v6h-4zM634.0%20109h4v6h-4z%27%2F%3E%3C%2Fsvg%3E") left bottom/auto 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27640%27%20height%3D%27180%27%20viewBox%3D%270%200%20640%20180%27%3E%3Cpath%20d%3D%27M29.0%20125h4v6h-4zM11.0%20151h4v6h-4zM20.0%20151h4v6h-4zM29.0%20151h4v6h-4zM29.0%20164h4v6h-4zM67.5%2081h4v6h-4zM58.5%2094h4v6h-4zM58.5%20107h4v6h-4zM67.5%20107h4v6h-4zM58.5%20120h4v6h-4zM67.5%20120h4v6h-4zM104.0%2098h4v6h-4zM104.0%20111h4v6h-4zM113.0%20111h4v6h-4zM122.0%20111h4v6h-4zM131.0%20111h4v6h-4zM104.0%20137h4v6h-4zM113.0%20137h4v6h-4zM113.0%20150h4v6h-4zM95.0%20163h4v6h-4zM104.0%20163h4v6h-4zM113.0%20163h4v6h-4zM156.5%2040h4v6h-4zM165.5%2040h4v6h-4zM156.5%2053h4v6h-4zM156.5%2066h4v6h-4zM165.5%2079h4v6h-4zM165.5%2092h4v6h-4zM165.5%20105h4v6h-4zM165.5%20118h4v6h-4zM156.5%20131h4v6h-4zM165.5%20144h4v6h-4zM165.5%20157h4v6h-4zM210.5%20126h4v6h-4zM192.5%20139h4v6h-4zM201.5%20139h4v6h-4zM219.5%20139h4v6h-4zM192.5%20152h4v6h-4zM201.5%20152h4v6h-4zM210.5%20152h4v6h-4zM192.5%20165h4v6h-4zM247.0%2091h4v6h-4zM256.0%2091h4v6h-4zM256.0%20104h4v6h-4zM265.0%20104h4v6h-4zM265.0%20117h4v6h-4zM256.0%20143h4v6h-4zM265.0%20143h4v6h-4zM256.0%20156h4v6h-4zM308.5%20106h4v6h-4zM317.5%20106h4v6h-4zM335.5%20106h4v6h-4zM290.5%20119h4v6h-4zM326.5%20119h4v6h-4zM290.5%20132h4v6h-4zM299.5%20132h4v6h-4zM308.5%20132h4v6h-4zM326.5%20132h4v6h-4zM335.5%20132h4v6h-4zM308.5%20145h4v6h-4zM317.5%20158h4v6h-4zM326.5%20158h4v6h-4zM335.5%20158h4v6h-4zM362.5%2037h4v6h-4zM362.5%2063h4v6h-4zM362.5%2076h4v6h-4zM426.5%2086h4v6h-4zM408.5%20125h4v6h-4zM426.5%20125h4v6h-4zM417.5%20138h4v6h-4zM426.5%20151h4v6h-4zM399.5%20164h4v6h-4zM408.5%20164h4v6h-4zM426.5%20164h4v6h-4zM463.0%20133h4v6h-4zM454.0%20146h4v6h-4zM501.5%2056h4v6h-4zM510.5%2056h4v6h-4zM510.5%2095h4v6h-4zM501.5%20108h4v6h-4zM501.5%20121h4v6h-4zM510.5%20121h4v6h-4zM510.5%20147h4v6h-4zM538.5%20102h4v6h-4zM547.5%20102h4v6h-4zM565.5%20102h4v6h-4zM556.5%20115h4v6h-4zM538.5%20128h4v6h-4zM547.5%20128h4v6h-4zM565.5%20128h4v6h-4zM547.5%20141h4v6h-4zM556.5%20141h4v6h-4zM565.5%20141h4v6h-4zM565.5%20167h4v6h-4zM589.5%2090h4v6h-4zM598.5%2090h4v6h-4zM589.5%20103h4v6h-4zM598.5%20103h4v6h-4zM607.5%20129h4v6h-4zM598.5%20142h4v6h-4zM634.0%20109h4v6h-4z%27%2F%3E%3C%2Fsvg%3E") left bottom/auto 100% repeat-x}
+.siang .city-win{opacity:0}
+.city-near{height:var(--near-h);background-color:var(--near);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27480%27%20height%3D%2796%27%20viewBox%3D%270%200%20480%2096%27%3E%3Cpath%20d%3D%27M0%2090h480v6h-480zM31%2070.0h6v26.0h-6zM12.0%2052.0a22.0%2022.0%200%201%200%2044.0%200a22.0%2022.0%200%201%200%20-44.0%200zM3.0%2062.0a16.0%2016.0%200%201%200%2032.0%200a16.0%2016.0%200%201%200%20-32.0%200zM32.0%2064.0a17.0%2017.0%200%201%200%2034.0%200a17.0%2017.0%200%201%200%20-34.0%200zM16.0%2066.0a18.0%2018.0%200%201%200%2036.0%200a18.0%2018.0%200%201%200%20-36.0%200zM117%2075.2h6v20.8h-6zM102.4%2060.8a17.6%2017.6%200%201%200%2035.2%200a17.6%2017.6%200%201%200%20-35.2%200zM95.2%2068.8a12.8%2012.8%200%201%200%2025.6%200a12.8%2012.8%200%201%200%20-25.6%200zM118.4%2070.4a13.600000000000001%2013.600000000000001%200%201%200%2027.200000000000003%200a13.600000000000001%2013.600000000000001%200%201%200%20-27.200000000000003%200zM105.6%2072.0a14.4%2014.4%200%201%200%2028.8%200a14.4%2014.4%200%201%200%20-28.8%200zM297%2067.4h6v28.6h-6zM275.8%2047.599999999999994a24.200000000000003%2024.200000000000003%200%201%200%2048.400000000000006%200a24.200000000000003%2024.200000000000003%200%201%200%20-48.400000000000006%200zM265.9%2058.599999999999994a17.6%2017.6%200%201%200%2035.2%200a17.6%2017.6%200%201%200%20-35.2%200zM297.8%2060.8a18.700000000000003%2018.700000000000003%200%201%200%2037.400000000000006%200a18.700000000000003%2018.700000000000003%200%201%200%20-37.400000000000006%200zM280.2%2063.0a19.8%2019.8%200%201%200%2039.6%200a19.8%2019.8%200%201%200%20-39.6%200zM389%2073.9h6v22.099999999999998h-6zM373.3%2058.6a18.7%2018.7%200%201%200%2037.4%200a18.7%2018.7%200%201%200%20-37.4%200zM365.65%2067.1a13.6%2013.6%200%201%200%2027.2%200a13.6%2013.6%200%201%200%20-27.2%200zM390.3%2068.8a14.45%2014.45%200%201%200%2028.9%200a14.45%2014.45%200%201%200%20-28.9%200zM376.7%2070.5a15.299999999999999%2015.299999999999999%200%201%200%2030.599999999999998%200a15.299999999999999%2015.299999999999999%200%201%200%20-30.599999999999998%200zM449%2077.8h6v18.2h-6zM436.6%2065.2a15.399999999999999%2015.399999999999999%200%201%200%2030.799999999999997%200a15.399999999999999%2015.399999999999999%200%201%200%20-30.799999999999997%200zM430.3%2072.2a11.2%2011.2%200%201%200%2022.4%200a11.2%2011.2%200%201%200%20-22.4%200zM450.6%2073.6a11.899999999999999%2011.899999999999999%200%201%200%2023.799999999999997%200a11.899999999999999%2011.899999999999999%200%201%200%20-23.799999999999997%200zM439.4%2075.0a12.6%2012.6%200%201%200%2025.2%200a12.6%2012.6%200%201%200%20-25.2%200zM170%2062h74v34h-74zM164%2062L207%2038L250%2062zM330%2070h40v26h-40zM224%2050h12v14h-12z%27%2F%3E%3C%2Fsvg%3E") left bottom/auto 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27480%27%20height%3D%2796%27%20viewBox%3D%270%200%20480%2096%27%3E%3Cpath%20d%3D%27M0%2090h480v6h-480zM31%2070.0h6v26.0h-6zM12.0%2052.0a22.0%2022.0%200%201%200%2044.0%200a22.0%2022.0%200%201%200%20-44.0%200zM3.0%2062.0a16.0%2016.0%200%201%200%2032.0%200a16.0%2016.0%200%201%200%20-32.0%200zM32.0%2064.0a17.0%2017.0%200%201%200%2034.0%200a17.0%2017.0%200%201%200%20-34.0%200zM16.0%2066.0a18.0%2018.0%200%201%200%2036.0%200a18.0%2018.0%200%201%200%20-36.0%200zM117%2075.2h6v20.8h-6zM102.4%2060.8a17.6%2017.6%200%201%200%2035.2%200a17.6%2017.6%200%201%200%20-35.2%200zM95.2%2068.8a12.8%2012.8%200%201%200%2025.6%200a12.8%2012.8%200%201%200%20-25.6%200zM118.4%2070.4a13.600000000000001%2013.600000000000001%200%201%200%2027.200000000000003%200a13.600000000000001%2013.600000000000001%200%201%200%20-27.200000000000003%200zM105.6%2072.0a14.4%2014.4%200%201%200%2028.8%200a14.4%2014.4%200%201%200%20-28.8%200zM297%2067.4h6v28.6h-6zM275.8%2047.599999999999994a24.200000000000003%2024.200000000000003%200%201%200%2048.400000000000006%200a24.200000000000003%2024.200000000000003%200%201%200%20-48.400000000000006%200zM265.9%2058.599999999999994a17.6%2017.6%200%201%200%2035.2%200a17.6%2017.6%200%201%200%20-35.2%200zM297.8%2060.8a18.700000000000003%2018.700000000000003%200%201%200%2037.400000000000006%200a18.700000000000003%2018.700000000000003%200%201%200%20-37.400000000000006%200zM280.2%2063.0a19.8%2019.8%200%201%200%2039.6%200a19.8%2019.8%200%201%200%20-39.6%200zM389%2073.9h6v22.099999999999998h-6zM373.3%2058.6a18.7%2018.7%200%201%200%2037.4%200a18.7%2018.7%200%201%200%20-37.4%200zM365.65%2067.1a13.6%2013.6%200%201%200%2027.2%200a13.6%2013.6%200%201%200%20-27.2%200zM390.3%2068.8a14.45%2014.45%200%201%200%2028.9%200a14.45%2014.45%200%201%200%20-28.9%200zM376.7%2070.5a15.299999999999999%2015.299999999999999%200%201%200%2030.599999999999998%200a15.299999999999999%2015.299999999999999%200%201%200%20-30.599999999999998%200zM449%2077.8h6v18.2h-6zM436.6%2065.2a15.399999999999999%2015.399999999999999%200%201%200%2030.799999999999997%200a15.399999999999999%2015.399999999999999%200%201%200%20-30.799999999999997%200zM430.3%2072.2a11.2%2011.2%200%201%200%2022.4%200a11.2%2011.2%200%201%200%20-22.4%200zM450.6%2073.6a11.899999999999999%2011.899999999999999%200%201%200%2023.799999999999997%200a11.899999999999999%2011.899999999999999%200%201%200%20-23.799999999999997%200zM439.4%2075.0a12.6%2012.6%200%201%200%2025.2%200a12.6%2012.6%200%201%200%20-25.2%200zM170%2062h74v34h-74zM164%2062L207%2038L250%2062zM330%2070h40v26h-40zM224%2050h12v14h-12z%27%2F%3E%3C%2Fsvg%3E") left bottom/auto 100% repeat-x}
+
+.hero-top{position:relative;z-index:6;max-width:1180px;margin:0 auto;padding:34px 24px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.hero h1{font-size:clamp(34px,4.6vw,58px);line-height:.98;font-weight:800;letter-spacing:-.035em;max-width:9ch}
+.lead{margin-top:14px;max-width:50ch;color:var(--hero-muted);font-size:clamp(15px,1.35vw,17px);transition:color 1.2s}
+.conn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--chip);font-size:13px;font-weight:600;white-space:nowrap;transition:background-color 1.2s}
+.dot{width:8px;height:8px;border-radius:50%;background:#9CA2B8;flex:none}
+.dot.on{background:#3DDC97}.dot.wait{background:#FFB23F}.dot.off{background:#FF6B6B}
+
+.walk{position:absolute;z-index:2;left:0;right:0;bottom:calc(var(--front-h) + var(--road-h));height:var(--walk-h);background:var(--walk);border-top:3px solid var(--curb);transition:background-color 1.2s,border-color 1.2s}
+.road{position:absolute;z-index:2;left:0;right:0;bottom:var(--front-h);height:var(--road-h);background:var(--road);transition:background-color 1.2s}
+.front{position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--front-h);background:var(--front);border-top:3px solid var(--curb);transition:background-color 1.2s,border-color 1.2s}
+.road .edge{position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,.3)}
+.road .edge.t{top:4px}.road .edge.b{bottom:4px}
+.road .mid{position:absolute;left:0;right:0;top:calc(50% - 2px);height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 36px,transparent 36px 68px)}
+.lane-tag{position:absolute;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.86);white-space:nowrap}
+.lane-tag i{width:8px;height:8px;border-radius:50%}
+.lt-kiri{right:9%;top:calc(var(--road-h) * .25 - 9px)}.lt-kiri i{background:#63D6B6}
+.lt-kanan{left:10%;top:calc(var(--road-h) * .75 - 13px)}.lt-kanan i{background:#9AA2F5}
+.arrow{position:absolute;width:44px;height:14px;fill:rgba(255,255,255,.26)}
+.ar-atas{top:calc(var(--road-h) * .25 - 5px);transform:scaleX(-1)}
+.ar-bawah{top:calc(var(--road-h) * .75 - 9px)}
+
+.lamp{position:absolute;z-index:3;left:var(--x);bottom:calc(var(--street-top) - 4px);height:var(--lamp-h);aspect-ratio:100/240;transform:translateX(-22%);color:var(--pole);transition:color 1.2s}
+.lamp svg{position:relative;z-index:2;display:block;width:100%;height:100%}
+.l1{--x:9%}.l2{--x:29%}.l3{--x:49%}.l4{--x:69%}
+.cone{position:absolute;z-index:1;top:10%;left:80%;width:300%;height:calc(90% + var(--walk-h) - 4px + var(--road-h) * .5);transform:translateX(-50%);
+  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,rgba(255,214,140,.9) 0%,rgba(255,196,100,.42) 45%,rgba(255,190,90,0) 100%);opacity:0;transition:opacity .5s}
+.pool{position:absolute;z-index:1;left:80%;top:calc(100% + var(--walk-h) - 4px + var(--road-h) * .15);width:330%;height:calc(var(--road-h) * .7);transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,200,110,.6),rgba(255,200,110,0));opacity:0;transition:opacity .5s}
+.lens{fill:#575C88;transition:fill .4s}
+.halo{fill:rgba(255,220,150,.45);opacity:0;transition:opacity .4s}
+.lamp[data-s="redup"] .cone,.lamp[data-s="redup"] .pool{opacity:.36}
+.lamp[data-s="terang"] .cone,.lamp[data-s="terang"] .pool{opacity:1}
+.lamp[data-s="redup"] .lens{fill:#E3B062}
+.lamp[data-s="terang"] .lens{fill:#FFF0C9}
+.lamp[data-s="terang"] .halo{opacity:1}
+
+.sensor{position:absolute;z-index:4;display:flex;align-items:center;gap:6px}
+.ir2{right:max(16px,3%);bottom:calc(var(--street-top) - 2px);flex-direction:column}
+.ir1{z-index:6;left:max(16px,4%);bottom:calc(var(--front-h) - 6px);flex-direction:row}
+.sensor .ray{position:absolute;left:50%;width:2px;transform:translateX(-50%);opacity:.14;transition:opacity .15s;
+  background:repeating-linear-gradient(180deg,#FF5A5F 0 5px,transparent 5px 9px)}
+.ir2 .ray{top:100%;height:calc(var(--walk-h) - 2px + var(--road-h) / 2)}
+.ir1 .ray{bottom:100%;height:calc(var(--road-h) / 2 - 16px)}
+.sensor.hit .ray{opacity:1}
+.sensor .tag{font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;background:var(--chip);color:var(--hero-ink);transition:background-color 1.2s,color 1.2s}
+.sensor .box{position:relative;width:14px;height:22px;border-radius:3px 3px 0 0;background:#2A2D45}
+.sensor .box:after{content:"";position:absolute;left:4px;top:5px;width:6px;height:6px;border-radius:50%;background:#7C2E35;transition:background-color .2s,box-shadow .2s}
+.sensor.hit .box:after{background:#FF5A5F;box-shadow:0 0 0 3px rgba(255,90,95,.35)}
+
+.vms{position:absolute;z-index:4;right:max(24px,4%);bottom:calc(var(--street-top) - 2px);display:flex;flex-direction:column;align-items:center}
+.vms-board{width:216px;padding:12px 12px 10px;background:#08090D;border:5px solid #33364A;border-radius:6px;text-align:center;color:#FFB23F;
+  font-family:"Doto","Courier New",monospace;font-weight:900;text-shadow:0 0 6px rgba(255,178,63,.55)}
+.vms-l{display:block;font-size:13px;letter-spacing:.06em;line-height:1.2;min-height:1.2em}
+.vms-v{display:block;font-size:44px;line-height:1.05;letter-spacing:.02em}
+.vms-pole{width:9px;height:clamp(70px,9vw,112px);background:var(--pole);transition:background-color 1.2s}
+
+.traffic{position:absolute;z-index:5;inset:0;pointer-events:none}
+.car{position:absolute;height:calc(var(--lane-h) * .78);aspect-ratio:200/44;animation:var(--anim) 3.6s linear forwards}
+.car svg{display:block;width:100%;height:100%}
+.car.di-kiri{bottom:calc(var(--front-h) + var(--road-h) / 2 + 5px);--anim:ke-kiri}
+.car.di-kiri svg{transform:scaleX(-1)}
+.car.di-kanan{bottom:calc(var(--front-h) + 7px);--anim:ke-kanan}
+.car .beam{opacity:0;transition:opacity .3s}
+.malam .car .beam{opacity:1}
+.car .win{fill:#1E2235}
+.siang .car .win{fill:#9DBFDB}
+@keyframes ke-kanan{from{left:-220px}to{left:105%}}
+@keyframes ke-kiri{from{left:105%}to{left:-220px}}
+
+@media (max-width:720px){
+  .vms{display:none}
+  .l1{--x:13%}.l2{--x:36%}.l3{--x:60%}.l4{--x:83%}
+  .arrow{display:none}
+  .lt-kiri{right:14%}.lt-kanan{left:16%}
+  .hero{height:570px;--lamp-h:128px;--far-h:120px;--near-h:58px;--front-h:40px;--walk-h:14px}
+  .hero-top{flex-direction:column;gap:16px;padding-top:26px}
+  .orb{left:auto;right:24px;top:26px;width:34px;height:34px}
+  .strip{margin-top:-34px}
+}
+
+/* ============ STRIP: kondisi sekarang ============ */
+.strip{position:relative;z-index:7;margin-top:-40px;background:var(--card);border-radius:var(--r-lg);
+  box-shadow:0 26px 50px -30px rgba(24,27,52,.5);display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1fr}
+.st{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;min-width:0;border-left:1px solid var(--line)}
+.st:first-child{border-left:0}
+.st-k{font-size:13px;font-weight:600;color:var(--muted)}
+.st-big{font-size:50px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.st-row{display:flex;align-items:center;gap:10px;min-height:40px}
+.st-mid{font-size:25px;font-weight:800;line-height:1.1;letter-spacing:-.015em}
+.st-num{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.02em;min-height:40px;display:flex;align-items:center}
+.lane-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.lane-dot.kanan{background:var(--kanan)}.lane-dot.kiri{background:var(--kiri)}
+.st-s{font-size:13px;color:var(--muted);margin-top:auto}
+.st-s b{color:var(--ink)}
+.bulb{width:16px;height:16px;border-radius:50%;background:#D7DAE4;flex:none;transition:background-color .3s,box-shadow .3s}
+.bulb[data-s="redup"]{background:#F1C574}
+.bulb[data-s="terang"]{background:var(--lamp);box-shadow:0 0 0 5px rgba(255,178,63,.24)}
+.meter{display:block;height:6px;border-radius:999px;background:var(--indigo-soft);overflow:hidden;margin-top:auto}
+.meter i{display:block;height:100%;width:0;background:var(--indigo);border-radius:999px;transition:width .6s}
+@media (max-width:980px){
+  .strip{grid-template-columns:1fr 1fr}
+  .st{border-left:0;border-top:1px solid var(--line)}
+  .st:first-child{grid-column:1/-1;border-top:0}
+  .st:nth-child(odd):not(:first-child){border-left:1px solid var(--line)}
+}
+
+/* ============ BAGIAN BAWAH ============ */
+.sec{margin-top:56px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;margin-bottom:20px}
+h2{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.sec-desc{margin-top:6px;color:var(--muted);max-width:60ch}
+.two{display:grid;grid-template-columns:1.45fr 1fr;gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:22px 24px}
+.panel h2{font-size:20px;letter-spacing:-.01em}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.muted{color:var(--muted);font-size:14px}
+
+.log{list-style:none}
+.log li{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+.log li:first-child{border-top:0}
+.log .what{flex:1;min-width:0}
+.chip{display:inline-block;font-size:12px;font-weight:700;line-height:1;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.c1{background:var(--kanan-soft);color:var(--kanan-ink)}
+.c2{background:var(--kiri-soft);color:var(--kiri-ink)}
+.ago{color:var(--muted);font-size:14px;white-space:nowrap}
+.log .chip{min-width:88px;text-align:center}
+.empty{color:var(--muted)}
+
+.spec{display:grid;grid-template-columns:1fr auto;margin-top:6px}
+.spec dt,.spec dd{padding:12px 0;border-top:1px solid var(--line)}
+.spec dt:first-of-type,.spec dd:first-of-type{border-top:0}
+.spec dt{color:var(--muted)}
+.spec dd{font-weight:700;text-align:right}
+.spec dd small{font-size:13px;font-weight:600;color:var(--muted);margin-left:6px}
+.btn{margin-top:18px;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:var(--r-sm);border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background-color .15s,color .15s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.note{margin-top:10px;font-size:13px;color:var(--muted)}
+
+.fb{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo)}
+.fb.ok{background:#DDF4EA;color:var(--ok)}
+.fb.err{background:#FBE3E1;color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:22px}
+.stat{padding-left:16px;border-left:3px solid var(--indigo-soft)}
+.stat b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat span{display:block;margin-top:4px;font-size:14px;color:var(--muted)}
+.stat .split{margin-top:2px;font-size:13px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel h3{font-size:16px;font-weight:700}
+.cap{font-size:13px;color:var(--muted);margin:2px 0 14px}
+.chart-box{position:relative;height:260px}
+.nodata{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.nodata[hidden]{display:none}
+.wide{margin-top:20px}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;padding-top:0;font-size:13px;font-weight:600;color:var(--muted)}
+td:last-child,th:last-child{text-align:right}
+td.empty{text-align:left}
+
+.foot{margin-top:64px;padding-top:20px;padding-bottom:40px;color:var(--muted);font-size:14px}
+.foot p{border-top:1px solid var(--line);padding-top:20px}
+
+@media (max-width:860px){
+  .two,.charts{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  h2{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{transition:none!important;animation:none!important}
+  .car{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="beamGrad" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="hero malam" id="hero">
+  <div class="sky sky-night"></div>
+  <div class="sky sky-day"></div>
+  <div class="stars" id="stars"></div>
+  <div class="orb moon"></div>
+  <div class="orb sun"></div>
+  <div class="city city-far"></div>
+  <div class="city city-win"></div>
+  <div class="city city-near"></div>
+
+  <div class="hero-top">
+    <div>
+      <h1>Smart Street Lighting</h1>
+      <p class="lead">Lampu jalan yang meredup saat jalan sepi dan menyala terang ketika ada kendaraan di jalur mana pun.</p>
+    </div>
+    <p class="conn" aria-live="polite"><span class="dot" id="dot"></span><span id="liveTxt">Menghubungkan ke broker</span></p>
+  </div>
+
+  <div class="walk"></div>
+  <div class="road" aria-hidden="true">
+    <span class="edge t"></span><span class="mid"></span><span class="edge b"></span>
+    <span class="lane-tag lt-kiri"><i></i>Jalur kiri, segmen 2</span>
+    <span class="lane-tag lt-kanan"><i></i>Jalur kanan, segmen 1</span>
+    <svg class="arrow ar-atas" style="left:30%" viewBox="0 0 44 14"><path d="M0 5h30V0l14 7-14 7V9H0z"/></svg>
+    <svg class="arrow ar-atas" style="left:58%" viewBox="0 0 44 14"><path d="M0 5h30V0l14 7-14 7V9H0z"/></svg>
+    <svg class="arrow ar-bawah" style="left:36%" viewBox="0 0 44 14"><path d="M0 5h30V0l14 7-14 7V9H0z"/></svg>
+    <svg class="arrow ar-bawah" style="left:66%" viewBox="0 0 44 14"><path d="M0 5h30V0l14 7-14 7V9H0z"/></svg>
+  </div>
+  <div class="front"></div>
+  <div class="sensor ir2" id="ir2" aria-hidden="true"><span class="tag">IR 2</span><span class="box"><span class="ray"></span></span></div>
+  <div class="sensor ir1" id="ir1" aria-hidden="true"><span class="box"><span class="ray"></span></span><span class="tag">IR 1</span></div>
+  <div class="vms" aria-hidden="true">
+    <div class="vms-board"><span class="vms-l" id="vmsL">KENDARAAN LEWAT</span><span class="vms-v" id="vmsV">0</span></div>
+    <div class="vms-pole"></div>
+  </div>
+  <div class="traffic" id="traffic"></div>
+</header>
+
+<main class="container">
+  <section class="strip" id="strip" aria-label="Kondisi sekarang">
+    <div class="st">
+      <span class="st-k">Kendaraan lewat</span>
+      <b class="st-big" id="total">0</b>
+      <span class="st-s" id="rate">0 dalam 1 menit terakhir</span>
+    </div>
+    <div class="st">
+      <span class="st-k"><i class="lane-dot kanan"></i>Jalur kanan</span>
+      <b class="st-num" id="nKanan">0</b>
+      <span class="st-s">Segmen 1, sensor IR 1</span>
+    </div>
+    <div class="st">
+      <span class="st-k"><i class="lane-dot kiri"></i>Jalur kiri</span>
+      <b class="st-num" id="nKiri">0</b>
+      <span class="st-s">Segmen 2, sensor IR 2</span>
+    </div>
+    <div class="st">
+      <span class="st-k">Keempat lampu</span>
+      <div class="st-row"><span class="bulb" id="bulb" data-s="mati"></span><b class="st-mid" id="lampu">-</b></div>
+      <span class="st-s" id="lampuKet">Menunggu data</span>
+    </div>
+    <div class="st">
+      <span class="st-k">Hemat energi</span>
+      <div class="st-row"><b class="st-mid" id="hemat">0%</b></div>
+      <span class="meter" aria-hidden="true"><i id="hematBar"></i></span>
+    </div>
+  </section>
+
+  <section class="sec two">
+    <div class="panel">
+      <div class="panel-head"><h2>Kendaraan terakhir</h2><span class="muted">Dari perangkat, real-time</span></div>
+      <ul class="log" id="log"><li class="empty">Belum ada kendaraan yang lewat. Coba lewatkan tangan di depan sensor IR.</li></ul>
+    </div>
+    <div class="panel">
+      <h2>Perangkat</h2>
+      <dl class="spec">
+        <dt>Sensor cahaya</dt><dd id="ldr">-</dd>
+        <dt>Sinyal WiFi</dt><dd id="rssi">-</dd>
+        <dt>Waktu aktif</dt><dd id="up">00:00:00</dd>
+        <dt>Data terakhir</dt><dd id="lastSeen">-</dd>
+      </dl>
+      <button class="btn" type="button" onclick="resetData()">Reset hitungan</button>
+      <p class="note">Hanya hitungan di ESP32 yang direset. Riwayat di Firebase tetap tersimpan.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div>
+        <h2>Riwayat</h2>
+        <p class="sec-desc">Tersimpan di Firebase dan diperbarui otomatis setiap ada kendaraan yang lewat.</p>
+      </div>
+      <span class="fb" id="fbStatus">Menghubungkan ke Firebase</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="todayCount">0</b><span>kendaraan hari ini</span><span class="split" id="todaySplit">kanan 0, kiri 0</span></div>
+      <div class="stat"><b id="weekCount">0</b><span>kendaraan dalam 7 hari</span></div>
+      <div class="stat"><b id="avgDay">0</b><span>rata-rata per hari</span></div>
+      <div class="stat"><b id="peakHour">-</b><span id="peakCount">jam tersibuk hari ini</span></div>
+    </div>
+    <div class="charts">
+      <div class="panel">
+        <h3>Kendaraan per jam, hari ini</h3>
+        <p class="cap">Dipisah per jalur. Arahkan kursor atau ketuk batang untuk melihat jumlahnya.</p>
+        <div class="chart-box"><p class="nodata" id="ndHour">Belum ada data hari ini</p><canvas id="chHour" aria-label="Grafik kendaraan per jam hari ini"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Kendaraan per hari, 7 hari terakhir</h3>
+        <p class="cap">Dipisah per jalur, termasuk hari ini.</p>
+        <div class="chart-box"><p class="nodata" id="ndDay">Belum ada data 7 hari terakhir</p><canvas id="chDay" aria-label="Grafik kendaraan per hari"></canvas></div>
+      </div>
+    </div>
+    <div class="panel wide">
+      <h3>Sensor cahaya, 24 jam terakhir</h3>
+      <p class="cap">Makin tinggi nilainya, makin gelap. Di atas 2.600 lampu masuk mode malam.</p>
+      <div class="chart-box"><p class="nodata" id="ndLdr">Belum ada data 24 jam terakhir</p><canvas id="chLdr" aria-label="Grafik nilai sensor cahaya 24 jam"></canvas></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div>
+        <h2>Catatan kendaraan</h2>
+        <p class="sec-desc">15 deteksi terakhir yang tersimpan di Firebase.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Waktu</th><th>Jalur</th></tr></thead>
+        <tbody id="evTable"><tr><td colspan="2" class="empty">Belum ada catatan.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="container foot">
+  <p>Tugas besar Internet of Things, Bonnievitto Alzain (2327250050). Data real-time lewat MQTT, riwayat tersimpan di Firebase.</p>
+</footer>
+
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+// ===== Pengaturan MQTT =====
+const BROKER = 'wss://broker.hivemq.com:8884/mqtt';
+const TOPIK  = 'ssl-bonnie-2327250050';   // HARUS sama dengan TOPIK_DASAR di ESP32
+
+const $ = id => document.getElementById(id);
+const hero = $('hero'), strip = $('strip'), traffic = $('traffic');
+
+// Bintang
+for (let i = 0; i < 46; i++) {
+  const s = document.createElement('i');
+  s.style.left = (Math.random() * 100) + '%';
+  s.style.top = (Math.random() * 100) + '%';
+  s.style.opacity = (.3 + Math.random() * .6).toFixed(2);
+  if (Math.random() < .15) { s.style.width = s.style.height = '3px'; }
+  $('stars').appendChild(s);
+}
+
+// Empat tiang lampu
+const LAMP_SVG = '<svg viewBox="0 0 100 240" aria-hidden="true">' +
+  '<rect x="15" y="226" width="14" height="14" rx="2" fill="currentColor"/>' +
+  '<path d="M22 232 V44 Q22 18 48 18 H70" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>' +
+  '<circle class="halo" cx="80" cy="25" r="17"/>' +
+  '<rect x="62" y="11" width="36" height="12" rx="6" fill="currentColor"/>' +
+  '<ellipse class="lens" cx="80" cy="24" rx="13" ry="4.5"/></svg>';
+const lamps = [];
+for (let i = 1; i <= 4; i++) {
+  const d = document.createElement('div');
+  d.className = 'lamp l' + i;
+  d.dataset.s = 'mati';
+  d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<span class="cone"></span><span class="pool"></span>' + LAMP_SVG;
+  hero.insertBefore(d, $('ir1'));
+  lamps.push(d);
+}
+
+// Mobil
+const WARNA_MOBIL = ['#E4572E', '#3A7BD5', '#F2C14E', '#E9ECEF', '#2BB673', '#8E5CD9'];
+const MOBIL_SVG = '<svg viewBox="0 0 200 44" aria-hidden="true">' +
+  '<polygon class="beam" points="114,25 200,10 200,43" fill="url(#beamGrad)"/>' +
+  '<path fill="currentColor" d="M6 31 Q6 22 15 21 L33 20 L46 9 Q49 6 54 6 L79 6 Q85 6 89 10 L99 20 L109 21 Q116 22 116 30 L116 33 Q116 36 112 36 L10 36 Q6 36 6 33 Z"/>' +
+  '<path class="win" d="M38 20 L49 10.5 Q51 9 54 9 L63 9 L63 20 Z M67 9 L78 9 Q83 9 86 12 L94 20 L67 20 Z"/>' +
+  '<rect x="109" y="24" width="7" height="4" rx="1.5" fill="#FFF3C4"/>' +
+  '<rect x="6" y="25" width="4" height="5" rx="1" fill="#E0403A"/>' +
+  '<circle cx="30" cy="36" r="8" fill="#14151C"/><circle cx="30" cy="36" r="3.2" fill="#A3A9B6"/>' +
+  '<circle cx="93" cy="36" r="8" fill="#14151C"/><circle cx="93" cy="36" r="3.2" fill="#A3A9B6"/></svg>';
+// jalur 0 = kanan (segmen 1, IR 1): lajur bawah, mobil masuk dari kiri lalu bergerak ke kanan
+// jalur 1 = kiri  (segmen 2, IR 2): lajur atas,  mobil masuk dari kanan lalu bergerak ke kiri
+// Sensor dipasang di ujung tempat mobil masuk.
+const DURASI_MOBIL = 2600;   // ms, waktu mobil melintasi layar
+const tanpaAnimasi = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function kedipSensor(jalur) {
+  const s = $('ir' + (jalur + 1));
+  s.classList.add('hit');
+  setTimeout(() => s.classList.remove('hit'), 900);
+}
+function deteksi(jalur) {
+  if (tanpaAnimasi) { kedipSensor(jalur); return; }
+  const c = document.createElement('div');
+  c.className = 'car ' + (jalur === 0 ? 'di-kanan' : 'di-kiri');
+  c.style.color = WARNA_MOBIL[Math.floor(Math.random() * WARNA_MOBIL.length)];
+  c.style.animationDuration = DURASI_MOBIL + 'ms';
+  c.innerHTML = MOBIL_SVG;
+  traffic.appendChild(c);
+  c.addEventListener('animationend', () => c.remove());
+  setTimeout(() => c.remove(), DURASI_MOBIL + 1000);
+
+  // hitung kapan bagian depan mobil sampai di sensor, lalu kedipkan sensornya saat itu
+  const W = traffic.clientWidth, w = c.offsetWidth, jarak = W * 1.05 + 220;
+  const b = $('ir' + (jalur + 1)).querySelector('.box').getBoundingClientRect();
+  const xs = b.left + b.width / 2 - traffic.getBoundingClientRect().left;
+  const t = jalur === 0
+    ? (xs - 0.58 * w + 220) / jarak * DURASI_MOBIL          // lajur bawah, bergerak ke kanan
+    : (W * 1.05 - xs + 0.42 * w) / jarak * DURASI_MOBIL;    // lajur atas, bergerak ke kiri
+  setTimeout(() => kedipSensor(jalur), Math.max(0, Math.min(DURASI_MOBIL, t)));
+}
+
+// Papan informasi elektronik (VMS) bergantian menampilkan pesan
+let data = null, vi = 0;
+const angka = (n, d = 1) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d });
+const PESAN = [
+  () => ['KENDARAAN LEWAT', data ? String(data.total) : '0'],
+  () => ['JALUR KANAN', data ? String(data.kanan) : '0'],
+  () => ['JALUR KIRI', data ? String(data.kiri) : '0'],
+  () => ['HEMAT ENERGI', data ? Math.round(data.hemat) + '%' : '-']
+];
+function tampilVMS() { const [l, v] = PESAN[vi](); $('vmsL').textContent = l; $('vmsV').textContent = v; }
+setInterval(() => { vi = (vi + 1) % PESAN.length; tampilVMS(); }, 4000);
+
+function fmt(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return [h, m, s % 60].map(v => String(v).padStart(2, '0')).join(':');
+}
+function ago(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  if (s < 60) return s + ' detik lalu';
+  if (s < 3600) return Math.floor(s / 60) + ' menit lalu';
+  return Math.floor(s / 3600) + ' jam lalu';
+}
+function kualitas(r) { return r >= -60 ? 'kuat' : (r >= -72 ? 'sedang' : 'lemah'); }
+
+const LABEL = { mati: 'Mati', redup: 'Redup', terang: 'Terang' };
+const KET = { mati: 'Siang, semua lampu dimatikan', redup: 'Malam, jalan sedang sepi', terang: 'Ada kendaraan yang lewat' };
+const JALUR = ['kanan', 'kiri'];
+let prev = [null, null];
+
+function render(d) {
+  data = d;
+  hero.classList.toggle('malam', d.malam);
+  hero.classList.toggle('siang', !d.malam);
+
+  // keempat lampu selalu dalam kondisi yang sama
+  const st = !d.malam ? 'mati' : (LABEL[d.lampu] ? d.lampu : 'redup');
+  lamps.forEach(l => { l.dataset.s = st; });
+  $('bulb').dataset.s = st;
+  $('lampu').textContent = LABEL[st];
+  $('lampuKet').textContent = KET[st];
+
+  $('ldr').innerHTML = d.ldr + '<small>' + (d.malam ? 'gelap' : 'terang') + '</small>';
+  $('hemat').textContent = angka(d.hemat) + '%';
+  $('hematBar').style.width = Math.max(0, Math.min(100, d.hemat)) + '%';
+  $('up').textContent = fmt(d.now);
+  if (d.rssi !== undefined) $('rssi').innerHTML = d.rssi + ' dBm<small>' + kualitas(d.rssi) + '</small>';
+
+  const hitung = [d.kanan, d.kiri];
+  for (let j = 0; j < 2; j++) {
+    if (prev[j] !== null && hitung[j] > prev[j]) deteksi(j);
+    prev[j] = hitung[j];
+  }
+  $('nKanan').textContent = d.kanan;
+  $('nKiri').textContent = d.kiri;
+  $('total').textContent = d.total;
+  const perMenit = d.log.filter(l => d.now - l.t < 60000).length;
+  $('rate').textContent = perMenit + ' dalam 1 menit terakhir';
+
+  $('log').innerHTML = d.log.length
+    ? d.log.map(l => '<li><span class="chip c' + l.s + '">Jalur ' + JALUR[l.s - 1] + '</span>' +
+        '<span class="what">Lewat sensor IR ' + l.s + '</span>' +
+        '<span class="ago">' + ago(d.now - l.t) + '</span></li>').join('')
+    : '<li class="empty">Belum ada kendaraan yang lewat. Coba lewatkan tangan di depan sensor IR.</li>';
+  tampilVMS();
+}
+
+// ===== Koneksi MQTT =====
+let brokerOK = false, espOnline = null, lastMsg = 0;
+const client = mqtt.connect(BROKER, {
+  clientId: 'ssl-web-' + Math.random().toString(16).slice(2, 10),
+  reconnectPeriod: 3000,
+  connectTimeout: 8000
+});
+client.on('connect', () => { brokerOK = true; client.subscribe([TOPIK + '/status', TOPIK + '/online']); updLive(); });
+client.on('close',   () => { brokerOK = false; updLive(); });
+client.on('offline', () => { brokerOK = false; updLive(); });
+client.on('message', (topic, msg) => {
+  const teks = msg.toString();
+  if (topic === TOPIK + '/online') {
+    espOnline = (teks === '1');
+  } else if (topic === TOPIK + '/status') {
+    try { render(JSON.parse(teks)); lastMsg = Date.now(); } catch (e) { console.log('Data tidak valid', e); }
+  }
+  updLive();
+});
+
+function updLive() {
+  let cls = 'dot', txt;
+  if (!brokerOK)                         { txt = 'Menghubungkan ke broker'; }
+  else if (espOnline === false)          { txt = 'ESP32 tidak tersambung'; cls += ' off'; }
+  else if (Date.now() - lastMsg > 5000)  { txt = 'Menunggu data dari ESP32'; cls += ' wait'; }
+  else                                   { txt = 'Tersambung ke ESP32'; cls += ' on'; }
+  $('dot').className = cls;
+  $('liveTxt').textContent = txt;
+  $('lastSeen').textContent = lastMsg ? ago(Date.now() - lastMsg) : '-';
+}
+setInterval(updLive, 1000);
+
+function resetData() {
+  if (!brokerOK) { alert('Belum tersambung ke broker. Coba lagi sebentar.'); return; }
+  if (!confirm('Reset hitungan kendaraan di ESP32? Riwayat di Firebase tetap tersimpan.')) return;
+  client.publish(TOPIK + '/cmd', 'reset');
+  prev = [null, null];
+}
+</script>
+
+<script type="module">
+// ===== Firebase: riwayat & grafik =====
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, query, orderByChild, startAt, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// GANTI dengan URL Realtime Database kamu (sama dengan FIREBASE_URL di ESP32)
+const FIREBASE_DB_URL = "https://iot-project-e2e0d-default-rtdb.asia-southeast1.firebasedatabase.app";
+const PATH = "ssl-bonnie-2327250050";   // sama dengan TOPIK_DASAR di ESP32
+
+const el = id => document.getElementById(id);
+function setFb(txt, cls) { const f = el('fbStatus'); f.textContent = txt; f.className = 'fb ' + (cls || ''); }
+
+if (FIREBASE_DB_URL.includes('NAMA-PROJECT')) {
+  setFb('Isi FIREBASE_DB_URL di index.html', 'err');
+} else {
+  const db = getDatabase(initializeApp({ databaseURL: FIREBASE_DB_URL.replace(/\/+$/, '') }));
+  const HARI = 864e5;
+  const NILA = '#2E3478', KANAN = '#3F4BC4', KIRI = '#1A9C7B';
+
+  Chart.defaults.color = '#636881';
+  Chart.defaults.borderColor = '#ECEDF3';
+  Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, sans-serif';
+  Chart.defaults.font.size = 12;
+
+  const tooltip = { backgroundColor: '#181B34', padding: 10, cornerRadius: 8, displayColors: false,
+                    titleFont: { weight: '700' } };
+  const seri = (label, warna) => ({ label, data: [], backgroundColor: warna, borderRadius: 3,
+                                    borderSkipped: 'start', maxBarThickness: 26, stack: 'jalur' });
+  const bar = id => new Chart(el(id), {
+    type: 'bar',
+    data: { labels: [], datasets: [seri('Jalur kanan', KANAN), seri('Jalur kiri', KIRI)] },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, position: 'top', align: 'start',
+                  labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, boxHeight: 10,
+                            padding: 16, color: '#181B34', font: { weight: '600' } } },
+        tooltip: { ...tooltip, displayColors: true, boxPadding: 4,
+                   callbacks: { label: c => ' ' + c.dataset.label + ': ' + c.parsed.y,
+                                footer: it => 'Total: ' + it.reduce((a, i) => a + i.parsed.y, 0) + ' kendaraan' } } },
+      scales: { x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, border: { display: false } } } }
+  });
+  const chHour = bar('chHour'), chDay = bar('chDay');
+  const chLdr = new Chart(el('chLdr'), {
+    type: 'line',
+    data: { labels: [], datasets: [{ data: [], borderColor: NILA, borderWidth: 2, fill: 'origin',
+            backgroundColor: 'rgba(46,52,120,.07)', pointRadius: 0, pointHoverRadius: 5,
+            pointHoverBackgroundColor: NILA, tension: .3 }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false },
+                 tooltip: { ...tooltip, callbacks: { label: c => 'Sensor cahaya ' + c.parsed.y } } },
+      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
+                y: { min: 0, max: 4095, border: { display: false } } } }
+  });
+
+  const awalHari = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); };
+  const jamMenit = t => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+  onValue(ref(db, '.info/connected'), s =>
+    s.val() ? setFb('Firebase tersambung', 'ok') : setFb('Firebase tidak tersambung', 'err'));
+
+  // Catatan kendaraan 7 hari terakhir
+  const qEvent = query(ref(db, PATH + '/events'), orderByChild('ts'), startAt(Date.now() - 7 * HARI));
+  onValue(qEvent, snap => {
+    const ev = [];
+    snap.forEach(c => { const v = c.val(); if (v && v.ts) ev.push(v); });
+    const kend = ev.filter(e => e.seg === 1 || e.seg === 2);   // 1 = jalur kanan, 2 = jalur kiri
+    const today = awalHari();
+
+    // per jam hari ini, dipisah per jalur
+    const jamKanan = Array(24).fill(0), jamKiri = Array(24).fill(0);
+    kend.filter(e => e.ts >= today).forEach(e => {
+      const h = new Date(e.ts).getHours();
+      if (e.seg === 1) jamKanan[h]++; else jamKiri[h]++;
+    });
+    const jam = jamKanan.map((v, i) => v + jamKiri[i]);
+    chHour.data.labels = jam.map((_, i) => String(i).padStart(2, '0'));
+    chHour.data.datasets[0].data = jamKanan;
+    chHour.data.datasets[1].data = jamKiri;
+    chHour.update();
+    el('ndHour').hidden = jam.some(v => v > 0);
+
+    // per hari 7 hari terakhir, dipisah per jalur
+    const lbl = [], hariKanan = [], hariKiri = [];
+    for (let i = 6; i >= 0; i--) {
+      const a = today - i * HARI, b = a + HARI;
+      lbl.push(new Date(a).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' }));
+      const hariIni = kend.filter(e => e.ts >= a && e.ts < b);
+      hariKanan.push(hariIni.filter(e => e.seg === 1).length);
+      hariKiri.push(hariIni.filter(e => e.seg === 2).length);
+    }
+    chDay.data.labels = lbl;
+    chDay.data.datasets[0].data = hariKanan;
+    chDay.data.datasets[1].data = hariKiri;
+    chDay.update();
+    el('ndDay').hidden = kend.length > 0;
+
+    const totalHariIni = jam.reduce((x, y) => x + y, 0);
+    el('todayCount').textContent = totalHariIni;
+    el('todaySplit').textContent = 'kanan ' + jamKanan.reduce((x, y) => x + y, 0) + ', kiri ' + jamKiri.reduce((x, y) => x + y, 0);
+    el('weekCount').textContent = kend.length;
+    el('avgDay').textContent = (kend.length / 7).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+    const maks = Math.max(...jam);
+    if (maks > 0) {
+      const h = jam.indexOf(maks);
+      el('peakHour').textContent = String(h).padStart(2, '0') + '.00';
+      el('peakCount').textContent = 'jam tersibuk hari ini, ' + maks + ' kendaraan';
+    }
+
+    const baru = ev.sort((a, b) => b.ts - a.ts).slice(0, 15);
+    el('evTable').innerHTML = baru.length
+      ? baru.map(e => '<tr><td>' + new Date(e.ts).toLocaleString('id-ID',
+          { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
+          '</td><td><span class="chip c' + e.seg + '">Jalur ' + (e.seg === 1 ? 'kanan' : 'kiri') + '</span></td></tr>').join('')
+      : '<tr><td colspan="2" class="empty">Belum ada catatan.</td></tr>';
+  }, err => setFb('Gagal membaca Firebase: ' + err.message, 'err'));
+
+  // Kondisi tiap 5 menit, 24 jam terakhir
+  const qSnap = query(ref(db, PATH + '/snapshot'), orderByChild('ts'), startAt(Date.now() - HARI));
+  onValue(qSnap, snap => {
+    const s = [];
+    snap.forEach(c => { const v = c.val(); if (v && v.ts) s.push(v); });
+    s.sort((a, b) => a.ts - b.ts);
+    chLdr.data.labels = s.map(x => jamMenit(x.ts));
+    chLdr.data.datasets[0].data = s.map(x => x.ldr);
+    chLdr.update();
+    el('ndLdr').hidden = s.length > 0;
+  }, err => setFb('Gagal membaca Firebase: ' + err.message, 'err'));
+}
+</script>
+</body>
+</html>
