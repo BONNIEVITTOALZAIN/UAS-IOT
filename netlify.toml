@@ -1,0 +1,4 @@
+# Pengaturan deploy Netlify
+[build]
+  command = "npm run build"   # perintah untuk mem-build proyek
+  publish = "dist"            # folder hasil build yang di-upload
